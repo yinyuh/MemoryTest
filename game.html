@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>记忆力锻炼游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .game-container {
+            width: 100%;
+            height: 100vh;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+
+        .progress-bar {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .level-box {
+            width: 30px;
+            height: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .level-box.correct {
+            background: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        .level-box.incorrect {
+            background: #f44336;
+            border-color: #f44336;
+        }
+
+        .level-box.current {
+            background: #FFC107;
+            border-color: #FFC107;
+            color: #333;
+            transform: scale(1.1);
+        }
+
+        .game-title {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-align: center;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .game-rules {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .game-rules h3 {
+            color: #FFD700;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .game-rules ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .game-rules li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .game-rules li:before {
+            content: "•";
+            color: #FFD700;
+            position: absolute;
+            left: 0;
+        }
+
+        .start-button {
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+        }
+
+        .game-screen {
+            display: none;
+            text-align: center;
+            width: 100%;
+        }
+
+        .level-info {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        .countdown {
+            font-size: 3em;
+            font-weight: bold;
+            color: #FF6B6B;
+            margin: 20px 0;
+        }
+
+        .number-display {
+            font-size: 4em;
+            font-weight: bold;
+            color: #FFD700;
+            margin: 30px 0;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .input-screen {
+            display: none;
+            text-align: center;
+            width: 100%;
+        }
+
+        .input-field {
+            padding: 15px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 10px;
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            text-align: center;
+            width: 80%;
+            max-width: 400px;
+        }
+
+        .submit-button {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+
+        .submit-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .submit-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #ccc;
+        }
+
+        .input-field:disabled {
+            opacity: 0.6;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .result-screen {
+            display: none;
+            text-align: center;
+            width: 100%;
+        }
+
+        .final-score {
+            font-size: 2.5em;
+            color: #FFD700;
+            margin: 20px 0;
+        }
+
+        .score-message {
+            font-size: 1.3em;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .restart-button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .feedback {
+            font-size: 1.5em;
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .feedback.correct {
+            background: rgba(76, 175, 80, 0.3);
+            color: #4CAF50;
+        }
+
+        .feedback.incorrect {
+            background: rgba(244, 67, 54, 0.3);
+            color: #f44336;
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 15px;
+                border-radius: 0;
+                height: 100vh;
+            }
+            
+            .game-title {
+                font-size: 2em;
+            }
+            
+            .number-display {
+                font-size: 2.5em;
+            }
+            
+            .level-box {
+                width: 25px;
+                height: 25px;
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- 进度条 -->
+        <div class="progress-bar" id="progressBar"></div>
+
+        <!-- 游戏开始界面 -->
+        <div class="start-screen" id="startScreen">
+            <h1 class="game-title">记忆力挑战</h1>
+            <div class="game-rules">
+                <h3>游戏规则</h3>
+                <ul>
+                    <li>游戏共有20关，从1位数开始到20位数</li>
+                    <li>每关显示对应位数的随机数字，显示时间为5秒</li>
+                    <li>倒计时结束后，请在输入框中输入刚才看到的数字</li>
+                    <li>每关分数递增：第1关5分，第2关10分...第20关100分</li>
+                    <li>总分1050分，840分以上为优秀</li>
+                </ul>
+            </div>
+            <button class="start-button" onclick="startGame()">开始游戏</button>
+        </div>
+
+        <!-- 游戏进行界面 -->
+        <div class="game-screen" id="gameScreen">
+            <div class="level-info" id="levelInfo"></div>
+            <div class="countdown" id="countdown"></div>
+            <div class="number-display" id="numberDisplay"></div>
+        </div>
+
+        <!-- 输入答案界面 -->
+        <div class="input-screen" id="inputScreen">
+            <div class="level-info" id="inputLevelInfo"></div>
+            <input type="text" class="input-field" id="answerInput" placeholder="请输入刚才看到的数字">
+            <br>
+            <button class="submit-button" onclick="submitAnswer()">提交答案</button>
+            <div class="feedback" id="feedback"></div>
+        </div>
+
+        <!-- 结果界面 -->
+        <div class="result-screen" id="resultScreen">
+            <h2>游戏结束！</h2>
+            <div class="final-score" id="finalScore"></div>
+            <div class="score-message" id="scoreMessage"></div>
+            <button class="restart-button" onclick="restartGame()">重新开始</button>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 1;
+        let currentNumber = '';
+        let totalScore = 0;
+        let levelResults = [];
+        let countdownInterval;
+        let timeLeft = 5;
+
+        // 初始化进度条
+        function initProgressBar() {
+            const progressBar = document.getElementById('progressBar');
+            progressBar.innerHTML = '';
+            for (let i = 1; i <= 20; i++) {
+                const box = document.createElement('div');
+                box.className = 'level-box';
+                box.textContent = i;
+                box.id = `level-${i}`;
+                progressBar.appendChild(box);
+            }
+        }
+
+        // 生成随机数字
+        function generateRandomNumber(digits) {
+            let number = '';
+            for (let i = 0; i < digits; i++) {
+                if (i === 0) {
+                    // 第一位不能为0
+                    number += Math.floor(Math.random() * 9) + 1;
+                } else {
+                    number += Math.floor(Math.random() * 10);
+                }
+            }
+            return number;
+        }
+
+        // 开始游戏
+        function startGame() {
+            initProgressBar();
+            currentLevel = 1;
+            totalScore = 0;
+            levelResults = [];
+            document.getElementById('startScreen').style.display = 'none';
+            startLevel();
+        }
+
+        // 开始某一关
+        function startLevel() {
+            if (currentLevel > 20) {
+                showResults();
+                return;
+            }
+
+            // 更新进度条
+            updateProgressBar();
+            
+            // 生成当前关卡的数字
+            currentNumber = generateRandomNumber(currentLevel);
+            
+            // 显示游戏界面
+            document.getElementById('inputScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            document.getElementById('levelInfo').textContent = `第 ${currentLevel} 关 - ${currentLevel} 位数`;
+            document.getElementById('numberDisplay').textContent = '';
+            
+            // 开始倒计时
+            timeLeft = 5;
+            document.getElementById('countdown').textContent = timeLeft;
+            countdownInterval = setInterval(updateCountdown, 1000);
+        }
+
+        // 更新倒计时
+        function updateCountdown() {
+            timeLeft--;
+            if (timeLeft > 0) {
+                document.getElementById('countdown').textContent = timeLeft;
+                if (timeLeft <= 3) {
+                    // 显示数字
+                    document.getElementById('numberDisplay').textContent = currentNumber;
+                }
+            } else {
+                clearInterval(countdownInterval);
+                showInputScreen();
+            }
+        }
+
+        // 显示输入界面
+        function showInputScreen() {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('inputScreen').style.display = 'block';
+            document.getElementById('inputLevelInfo').textContent = `第 ${currentLevel} 关 - 请输入刚才看到的 ${currentLevel} 位数字`;
+            
+            const answerInput = document.getElementById('answerInput');
+            const submitButton = document.querySelector('.submit-button');
+            
+            // 重置输入框和按钮状态
+            answerInput.value = '';
+            answerInput.disabled = false;
+            submitButton.disabled = false;
+            answerInput.focus();
+            
+            document.getElementById('feedback').style.display = 'none';
+            
+            // 移除之前的事件监听器，避免重复绑定
+            answerInput.removeEventListener('keypress', handleEnterKey);
+            answerInput.addEventListener('keypress', handleEnterKey);
+        }
+
+        // 处理回车键事件的独立函数
+        function handleEnterKey(e) {
+            if (e.key === 'Enter' && document.getElementById('inputScreen').style.display !== 'none') {
+                submitAnswer();
+            }
+        }
+
+        // 提交答案
+        function submitAnswer() {
+            // 防止重复提交
+            if (document.getElementById('inputScreen').style.display === 'none') {
+                return;
+            }
+            
+            const userAnswer = document.getElementById('answerInput').value.trim();
+            const isCorrect = userAnswer === currentNumber;
+            
+            levelResults[currentLevel - 1] = isCorrect;
+            
+            const feedback = document.getElementById('feedback');
+            feedback.style.display = 'block';
+            
+            if (isCorrect) {
+                totalScore += currentLevel * 5;
+                feedback.textContent = `正确！+${currentLevel * 5}分`;
+                feedback.className = 'feedback correct';
+                document.getElementById(`level-${currentLevel}`).classList.add('correct');
+            } else {
+                feedback.textContent = `错误！正确答案是：${currentNumber}`;
+                feedback.className = 'feedback incorrect';
+                document.getElementById(`level-${currentLevel}`).classList.add('incorrect');
+            }
+            
+            // 禁用输入和按钮，防止重复操作
+            document.getElementById('answerInput').disabled = true;
+            document.querySelector('.submit-button').disabled = true;
+            
+            // 2秒后进入下一关或显示结果
+            setTimeout(() => {
+                currentLevel++;
+                if (currentLevel > 20) {
+                    showResults();
+                } else {
+                    startLevel();
+                }
+            }, 2000);
+        }
+
+        // 更新进度条
+        function updateProgressBar() {
+            // 清除之前的current标记
+            document.querySelectorAll('.level-box').forEach(box => {
+                box.classList.remove('current');
+            });
+            
+            // 标记当前关卡
+            if (currentLevel <= 20) {
+                document.getElementById(`level-${currentLevel}`).classList.add('current');
+            }
+        }
+
+        // 显示最终结果
+        function showResults() {
+            // 清除所有当前关卡标记
+            document.querySelectorAll('.level-box').forEach(box => {
+                box.classList.remove('current');
+            });
+            
+            // 隐藏输入界面，显示结果界面
+            document.getElementById('inputScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+            
+            const correctCount = levelResults.filter(result => result).length;
+            document.getElementById('finalScore').textContent = `总分：${totalScore} / 1050`;
+            
+            let message = `答对了 ${correctCount} 关，`;
+            if (totalScore >= 840) {
+                if (totalScore >= 1000) {
+                    message += '超级优秀！记忆力惊人！🎉';
+                } else if (totalScore >= 950) {
+                    message += '非常优秀！记忆力很强！👏';
+                } else {
+                    message += '优秀！记忆力不错！👍';
+                }
+            } else if (totalScore >= 600) {
+                message += '良好！继续努力！💪';
+            } else if (totalScore >= 300) {
+                message += '一般！多练习会提高的！📚';
+            } else {
+                message += '需要多练习！加油！🎯';
+            }
+            
+            document.getElementById('scoreMessage').textContent = message;
+        }
+
+        // 重新开始游戏
+        function restartGame() {
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'block';
+        }
+
+        // 页面加载时初始化
+        window.onload = function() {
+            initProgressBar();
+        };
+    </script>
+</body>
+</html>
